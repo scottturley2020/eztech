@@ -1,114 +1,87 @@
-// src/components/Subscriptions.jsx
+import React from "react";
+import { useNavigate } from "react-router-dom";
+import { useCart } from "../context/CartContext";
 
-import list from "../data/Data.js";
-/*
-  If your file is NOT in src/data/Data.js and is instead in src/data.js,
-  replace the import above with:
-  import list from "../data.js";
-*/
+export default function Subscriptions() {
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
 
-function Subscriptions({ onAddToCart }) {
-  const items = Array.isArray(list) ? list : [];
+  // Example products (replace with your real subscription data if needed)
+  const subscriptions = [
+    {
+      id: "sub-basic",
+      name: "EZTech Basic Streaming Plan",
+      description: "Access to standard content library (SD).",
+      price: 9.99,
+    },
+    {
+      id: "sub-plus",
+      name: "EZTech Plus Streaming Plan",
+      description: "HD streaming with expanded catalog.",
+      price: 14.99,
+    },
+    {
+      id: "sub-premium",
+      name: "EZTech Premium Streaming Plan",
+      description: "4K streaming + premium channels bundle.",
+      price: 19.99,
+    },
+  ];
 
-  // Subscriptions in your data are identified by "Subscription" in the service name
-  const isSubscription = (item) =>
-    String(item.service ?? "").toLowerCase().includes("subscription");
-
-  // Convert Data.js item shape to what App.jsx expects: { id, name, price, type }
-  const toCartProduct = (item) => ({
-    id: item.id,
-    name: item.service,
-    price: Number(item.price) || 0,
-    type: isSubscription(item) ? "subscription" : "accessory",
-    img: item.img,
-    serviceInfo: item.serviceInfo,
-  });
-
-  const subscriptions = items.filter(isSubscription);
-  const accessories = items.filter((i) => !isSubscription(i));
+  const handleAddToCart = (item) => {
+    addToCart({ id: item.id, name: item.name, price: item.price });
+  };
 
   return (
-    <section className="panel">
-      <header className="panel-header">
-        <h1 className="panel-title">Subscriptions</h1>
-        <p className="panel-subtitle">
-          Add one subscription plan and any number of EZTech accessories.
-        </p>
-      </header>
+    <div style={{ padding: 20, maxWidth: 1000, margin: "0 auto" }}>
+      <h1>Subscriptions</h1>
+      <p>Select a subscription plan and add it to your cart.</p>
 
-      {/* Subscription Plans */}
-      <div className="section-block">
-        <h2 className="section-title">Subscription Plans</h2>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+          gap: 16,
+          marginTop: 16,
+        }}
+      >
+        {subscriptions.map((item) => (
+          <div
+            key={item.id}
+            style={{
+              background: "white",
+              border: "1px solid #ddd",
+              borderRadius: 10,
+              padding: 16,
+              boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
+            }}
+          >
+            <h3 style={{ marginTop: 0 }}>{item.name}</h3>
+            <p style={{ margin: "8px 0 12px 0" }}>{item.description}</p>
 
-        <div className="grid">
-          {subscriptions.map((item) => {
-            const p = toCartProduct(item);
-            return (
-              <article key={p.id} className="card">
-                <div className="card-body">
-                  <h3 className="card-title">{p.name}</h3>
-                  <p className="card-desc">{item.serviceInfo}</p>
-                  <p className="card-price">${p.price.toFixed(2)}</p>
-                  {item.img ? (
-                    <img className="card-img" src={item.img} alt={p.name} />
-                  ) : null}
-                </div>
+            <p style={{ fontWeight: 700, marginBottom: 12 }}>
+              ${item.price.toFixed(2)} / month
+            </p>
 
-                <div className="card-actions">
-                  <button
-                    className="btn"
-                    type="button"
-                    onClick={() => onAddToCart(p)}
-                  >
-                    Add to Cart
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button onClick={() => handleAddToCart(item)}>Add to Cart</button>
+
+              <button
+                onClick={() => {
+                  handleAddToCart(item);
+                  navigate("/cart");
+                }}
+              >
+                Add & View Cart
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
 
-      {/* EZTech Accessories */}
-      <div className="section-block">
-        <h2 className="section-title">EZTech Accessories</h2>
-        <p className="muted">
-          Accessories (shirts, phone cases, etc.) can be added multiple times.
-        </p>
-
-        <div className="grid">
-          {accessories.map((item) => {
-            const p = toCartProduct(item);
-            return (
-              <article key={p.id} className="card">
-                <div className="card-body">
-                  <h3 className="card-title">{p.name}</h3>
-                  <p className="card-desc">{item.serviceInfo}</p>
-                  <p className="card-price">${p.price.toFixed(2)}</p>
-                  {item.img ? (
-                    <img className="card-img" src={item.img} alt={p.name} />
-                  ) : null}
-                </div>
-
-                <div className="card-actions">
-                  <button
-                    className="btn"
-                    type="button"
-                    onClick={() => onAddToCart(p)}
-                  >
-                    Add to Cart
-                  </button>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+      <div style={{ marginTop: 20 }}>
+        <button onClick={() => navigate("/cart")}>Go to Cart</button>
       </div>
-    </section>
+    </div>
   );
 }
-
-export default Subscriptions;
-
-
-

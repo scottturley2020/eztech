@@ -1,43 +1,57 @@
-function NavBar({ cartCount }) {
+import React from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../Auth/AuthContext";
+
+export default function NavBar() {
+  const { user, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Hide NavBar completely on the login screen
+  if (location.pathname === "/login") return null;
+
+  // If not logged in, do not show navigation
+  if (!user) return null;
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
+
   return (
-    <nav className="navbar">
-      <div className="navbar-left">
-        <h2 className="navbar-logo">EZTech</h2>
-        <span className="navbar-section">Subscriptions</span>
+    <nav
+      style={{
+        padding: "12px 20px",
+        borderBottom: "1px solid #ccc",
+        marginBottom: "20px",
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        background: "#f7f7f7",
+      }}
+    >
+      <div style={{ fontWeight: "bold", fontSize: "18px" }}>
+        EZTech System
       </div>
 
-      <div className="navbar-right">
-        {/* Cart anchor jumps to Cart section */}
-        <a
-          className="cart-indicator"
-          href="#cart"
-          aria-label={`Go to cart with ${cartCount} items`}
-        >
-          {/* Shopping Cart Icon */}
-          <svg
-            className="cart-icon"
-            xmlns="http://www.w3.org/2000/svg"
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="9" cy="21" r="1" />
-            <circle cx="20" cy="21" r="1" />
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-          </svg>
+      <div style={{ display: "flex", gap: "15px", alignItems: "center" }}>
+        <Link to="/">Subscriptions</Link>
+        <Link to="/cart">Cart</Link>
 
-          <span className="cart-text">Cart</span>
-          <span className="cart-badge">{cartCount}</span>
-        </a>
+        <span style={{ fontSize: "14px", color: "#555" }}>
+          {user.name}
+        </span>
+
+        <button
+          onClick={handleLogout}
+          style={{
+            padding: "6px 10px",
+            cursor: "pointer",
+          }}
+        >
+          Logout
+        </button>
       </div>
     </nav>
   );
 }
-
-export default NavBar;
